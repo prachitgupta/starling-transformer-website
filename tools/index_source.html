@@ -156,7 +156,7 @@
     <figure class="figure-card wide"><img src="./static/images/3d construction to improve perception.jpg" alt="Person outline, ToF points, floor contacts, and top-down 3D footprint construction"><figcaption>Person geometry from the image outline, ToF points, and floor contacts, projected into the level top-down frame used by the planner.</figcaption></figure>
     <div class="columns is-centered has-text-centered"><div class="column is-four-fifths">
       <video controls muted playsinline preload="metadata" poster="./static/images/framework_hardware_poster.jpg" class="media-card"><source src="./static/videos/framework_hardware.mp4" type="video/mp4">Your browser does not support the video element.</video>
-      <p class="figure-caption">Framework: perception, language-conditioned planning, transformer imitation, ideal double-integrator tracking, and split-conformal tube calibration.</p>
+      <p class="figure-caption">Framework: perception, language-conditioned planning, transformer imitation, an ideal double-integrator model, and split-conformal tube calibration.</p>
     </div></div>
 
     <div class="equation-stack">
@@ -200,7 +200,7 @@
         <summary>Dynamics and tracking assumption</summary>
         <div class="equation-body content">
           <p>\[ x=(p,\dot p),\qquad u=\ddot p,\qquad \dot x=Ax+Bu,\quad A=\begin{bmatrix}0&amp;I\\0&amp;0\end{bmatrix},\quad B=\begin{bmatrix}0\\I\end{bmatrix}. \]</p>
-          <p>Because the hardware data do not include a separate trajectory rollout for the oracle, the analysis assumes the fast cascaded PID loops in PX4 ideally track the transformer’s dynamically feasible double-integrator reference. Under this assumption, the calibrated residual captures the transformer and perception mismatch relative to the offline oracle.</p>
+          <p>Because the PX4 cascaded PID loops run at a much higher frequency than the outer planning and control loop, the analysis models the drone’s closed-loop translational dynamics as the ideal double integrator above. This assumption does not set (x=hat x_d): the tracking error remains and is regulated by the contracting controller. The calibrated residual captures this closed-loop error together with the transformer and perception mismatch relative to the offline oracle.</p>
         </div>
       </details>
     </div>

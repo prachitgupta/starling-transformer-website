@@ -198,7 +198,7 @@ def scene_training(fig, s):
 # =============================================================================== formulation
 def scene_formulation(fig, s):
     ax = canvas(fig)
-    heading(ax, "Problem formulation", "contraction between the transformer plan and the expert; ideal tracking by PX4", ramp(s, 0, 0.6))
+    heading(ax, "Problem formulation", "contraction between the transformer plan and the expert under a high-rate PX4 inner loop", ramp(s, 0, 0.6))
     a = ramp(s, 0.2, 0.9)
     panel(ax, 0.7, 3.5, 7.3, 7.2, a)
     centre = np.array([4.0, 5.25])
@@ -217,14 +217,14 @@ def scene_formulation(fig, s):
         drone_icon(ax, *tip)
     label(ax, 6.6, 6.75, r"$x_d$", GREEN, 15, ramp(s, 0.8, 1.6))
     label(ax, 1.5, 5.5, r"$\hat{x}_d$", YELLOW, 15, ramp(s, 2.6, 3.4))
-    label(ax, 0.9, 3.75, r"flown path  $x\approx\hat{x}_d$  (blue halo)", BLUE, 11.5, ramp(s, 2.8, 3.6))
+    label(ax, 0.9, 3.75, r"closed-loop state $x$  (blue halo)", BLUE, 11.5, ramp(s, 2.8, 3.6))
 
     x = 7.8
     label(ax, x, 6.95, "ideal planar double integrator", FG, 14, ramp(s, 1.0, 1.8), weight="bold")
     label(ax, x, 6.25, r"$\dot{x}=A\,x+B\,u,\qquad x=(p,\dot{p}),\ \ u=\ddot{p}$", FG, 17, ramp(s, 1.4, 2.2))
-    label(ax, x, 5.4, "ideal tracking", FG, 14, ramp(s, 3.6, 4.4), weight="bold")
-    label(ax, x + 2.3, 5.4, r"$x(t)=\hat{x}_d(t)$", BLUE, 17, ramp(s, 3.6, 4.4))
-    label(ax, x, 4.85, "PX4 cascaded PID runs far faster than the planner horizon", MUTED, 11.5, ramp(s, 4.0, 4.8))
+    label(ax, x, 5.4, "PX4 time-scale separation", FG, 14, ramp(s, 3.6, 4.4), weight="bold")
+    label(ax, x, 4.9, "cascaded PID loops run at a much higher frequency than the outer loop", MUTED, 11.5, ramp(s, 4.0, 4.8))
+    label(ax, x, 4.48, r"therefore the drone is modelled by $\dot{x}=Ax+Bu$; tracking error remains", BLUE, 11.5, ramp(s, 4.2, 5.0))
     label(ax, x, 4.05, "tracking error and residual (planner + perception)", FG, 14, ramp(s, 5.6, 6.4), weight="bold")
     label(ax, x, 3.35, r"$e=x-x_d,\quad \dot e=A_c e+R,\quad R=B[\hat u_d-u_d+K(\hat x_d-x_d)]$", FG, 15, ramp(s, 6.0, 6.8))
     label(ax, x, 2.45, "nonconformity score (one number per flight)", FG, 14, ramp(s, 7.6, 8.4), weight="bold")
@@ -252,7 +252,7 @@ def scene_equations(fig, s):
     ]
     for k, (t0, text, colour, size) in enumerate(rows):
         label(ax, 0.8, 7.0 - 0.82 * k, text, colour, size, ramp(s, t0, t0 + 0.7))
-    label(ax, 0.8, 0.45, "ideal double integrator with ideal tracking by the PX4 cascaded PID: only the planner and perception mismatch remain", MUTED, 11.5, ramp(s, 9.0, 9.8))
+    label(ax, 0.8, 0.45, "high-rate PX4 cascaded PID motivates the ideal double-integrator model; the contracting controller still regulates tracking error", MUTED, 11.5, ramp(s, 9.0, 9.8))
 
 
 # =============================================================================== one calibration sample
@@ -300,7 +300,7 @@ def scene_sample(fig, s):
         ax.add_patch(Circle((px + u[peak] * pw, py + ph * 0.9), 0.08, color=FG, zorder=6))
         label(ax, px + u[peak] * pw + 0.18, py + ph * 0.95, "$S_i$ = the peak", FG, 11.5, 1.0)
     for j, (colour, text, t0) in enumerate([(GREEN, "expert $x_d$ (true obstacle)", 1.0), (YELLOW, "transformer plan $\\hat{x}_d$ (perceived obstacle)", 4.0),
-                                            (BLUE, "path flown, $x\\approx\\hat{x}_d$", 4.2), (TEAL, "tube from the calibrated quantile $q$", 10.0)]):
+                                            (BLUE, "closed-loop state $x$", 4.2), (TEAL, "tube from the calibrated quantile $q$", 10.0)]):
         aj = ramp(s, t0, t0 + 0.8)
         ax.plot([8.4 + 0.0, 8.9], [1.15 - 0.3 * j] * 2, color=colour, lw=3.2, alpha=aj, solid_capstyle="round")
         label(ax, 9.1, 1.15 - 0.3 * j, text, MUTED, 11, aj)
@@ -333,7 +333,11 @@ def build(videos: Path, out: Path) -> None:
     movie = Movie(out)
     for scene, seconds in [
             table["0_title"],
-            (perception.scene("Perception uncertainty", "we tighten the safe space and incorporate the effect of perception uncertainty in our probabilistically robust conformal tubes without any assumptions on the sensor model or the nature of disturbance"), perception.duration),
+            (perception.scene(
+                "Perception uncertainty from onboard sensing",
+                "Onboard RGB obstacle detection is fused with depth point-cloud sensing over an unstable Wi-Fi network. These coupled errors follow no known distribution and cannot be captured without conservative assumptions.",
+                "The survey restricts the workspace; conformal prediction incorporates the remaining perception uncertainty into the safety tube."
+            ), perception.duration),
             table["1_exch"],
             (workspace.scene("Surveying the Starling 2 workspace", "recorded survey: where does the onboard detector see the obstacle every time?"), workspace.duration),
             table["3_grid"], table["4_training"], table["5_formulation"], table["6_sample"],
